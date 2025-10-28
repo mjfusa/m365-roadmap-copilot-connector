@@ -8,65 +8,79 @@
     "labels": ["title"]
   },
   {
-    "name": "description",
+    "name": "content",
     "type": "String",
     "isQueryable": "true",
     "isSearchable": "true",
     "isRetrievable": "true"
   },
   {
-    "name": "status",
+    "name": "category",
     "type": "String",
     "isQueryable": "true",
     "isSearchable": "true",
     "isRetrievable": "true"
   },
   {
-    "name": "releasePhase",
+    "name": "severity",
+    "type": "String",
+    "isQueryable": "true",
+    "isSearchable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "tags",
     "type": "StringCollection",
     "isQueryable": "true",
     "isSearchable": "true",
     "isRetrievable": "true"
   },
   {
-    "name": "products",
+    "name": "services",
     "type": "StringCollection",
     "isQueryable": "true",
     "isSearchable": "true",
     "isRetrievable": "true"
   },
   {
-    "name": "platforms",
+    "name": "isMajorChange",
+    "type": "Boolean",
+    "isQueryable": "true",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "roadmapIds",
     "type": "StringCollection",
     "isQueryable": "true",
     "isSearchable": "true",
     "isRetrievable": "true"
   },
   {
-    "name": "cloudInstances",
-    "type": "StringCollection",
-    "isQueryable": "true",
-    "isSearchable": "true",
-    "isRetrievable": "true"
-  },
-  {
-    "name": "created",
+    "name": "startDateTime",
     "type": "dateTime",
-    "isRetrievable": "true",
-    "labels": ["createdDateTime"]
+    "isRetrievable": "true"
   },
   {
-    "name": "lastModified",
+    "name": "endDateTime",
+    "type": "dateTime",
+    "isRetrievable": "true"
+  },
+  {
+    "name": "lastModifiedDateTime",
     "type": "dateTime",
     "isRetrievable": "true",
     "labels": ["lastModifiedDateTime"]
   },
   {
-    "name": "moreInfoLink",
+    "name": "messageId",
     "type": "String",
     "isRetrievable": "true",
-    "isQueryable": "true",
-    "isSearchable": "true",
+    "isQueryable": "true"
+  },
+  {
+    "name": "url",
+    "type": "String",
+    "isRetrievable": "true",
     "labels": ["url"]
   }
 ]

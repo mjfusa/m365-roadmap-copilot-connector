@@ -1,7 +1,7 @@
 {
-  "name": "m365roadmap",
+  "name": "m365messagecenter",
   "version": "1.0.0",
-  "description": "## Build a basic declarative copilot",
+  "description": "Microsoft 365 Message Center Connector for Microsoft 365 Copilot",
   "module": "esnext",
   "main": "dist/src/functions/*.js",
   "scripts": {

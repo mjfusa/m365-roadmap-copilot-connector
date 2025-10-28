@@ -1,7 +1,7 @@
 {
   "id": "${{AAD_APP_OBJECT_ID}}",
   "appId": "${{AAD_APP_CLIENT_ID}}",
-  "displayName": "m365-roadmap-json-${{TEAMSFX_ENV}}",
+  "displayName": "m365-message-center-${{TEAMSFX_ENV}}",
   "signInAudience": "AzureADMyOrg",
   "api": {
     "requestedAccessTokenVersion": 2
@@ -18,6 +18,10 @@
         },
         {
           "id": "ExternalItem.ReadWrite.OwnedBy",
+          "type": "Role"
+        },
+        {
+          "id": "ServiceMessage.Read.All",
           "type": "Role"
         }
       ]

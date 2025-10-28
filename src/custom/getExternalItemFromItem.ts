@@ -12,33 +12,71 @@ import { getAclFromITem } from "./getAclFromItem";
 // https://learn.microsoft.com/en-us/graph/api/externalconnectors-externalconnection-put-items?view=graph-rest-1.0
 
 /**
- * Transform internal JSON Item to Microsoft Graph ExternalItem format
- * @param item - The JSON item to transform
+ * Transform internal Item to Microsoft Graph ExternalItem format
+ * @param item - The item to transform (roadmap or message center)
  * @returns ExternalItem formatted for Graph API
  */
 export function getExternalItemFromItem(item: Item): ExternalConnectors.ExternalItem {
+  const properties: any = {
+    "title@odata.type": "String",
+    title: item.title,
+    "content@odata.type": "String", 
+    content: item.description,
+    "url@odata.type": "String",
+    url: item.url,
+  };
+
+  // Add message center specific properties if they exist
+  if (item.category) {
+    properties["category@odata.type"] = "String";
+    properties.category = item.category;
+  }
+  
+  if (item.severity) {
+    properties["severity@odata.type"] = "String";
+    properties.severity = item.severity;
+  }
+  
+  if (item.tags && item.tags.length > 0) {
+    properties["tags@odata.type"] = "Collection(String)";
+    properties.tags = item.tags;
+  }
+  
+  if (item.services && item.services.length > 0) {
+    properties["services@odata.type"] = "Collection(String)";
+    properties.services = item.services;
+  }
+  
+  if (item.isMajorChange !== undefined) {
+    properties["isMajorChange@odata.type"] = "Boolean";
+    properties.isMajorChange = item.isMajorChange;
+  }
+  
+  if (item.roadmapIds && item.roadmapIds.length > 0) {
+    properties["roadmapIds@odata.type"] = "Collection(String)";
+    properties.roadmapIds = item.roadmapIds;
+  }
+  
+  if (item.messageId) {
+    properties["messageId@odata.type"] = "String";
+    properties.messageId = item.messageId;
+  }
+  
+  if (item.startDateTime) {
+    properties.startDateTime = item.startDateTime;
+  }
+  
+  if (item.endDateTime) {
+    properties.endDateTime = item.endDateTime;
+  }
+  
+  if (item.lastModifiedDateTime) {
+    properties.lastModifiedDateTime = item.lastModifiedDateTime;
+  }
+
   return {
     id: item.id,
-    properties: {
-      "title@odata.type": "String",
-      title: item.title,
-      "description@odata.type": "String", 
-      description: item.description,
-      "status@odata.type": "String",
-      status: item.status,
-      "releasePhase@odata.type": "Collection(String)",
-      releasePhase: item.releasePhase,
-      "products@odata.type": "Collection(String)",
-      products: item.products,
-      "platforms@odata.type": "Collection(String)",
-      platforms: item.platforms,
-      "cloudInstances@odata.type": "Collection(String)",
-      cloudInstances: item.cloudInstances,
-      created: item.created,
-      lastModified: item.lastModified,
-      "moreInfoLink@odata.type": "String",
-      moreInfoLink: item.url,
-    },
+    properties: properties,
     content: {
       value: item.content,
       type: "text",

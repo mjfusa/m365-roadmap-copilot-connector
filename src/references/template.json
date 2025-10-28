@@ -14,10 +14,9 @@
               "url": "https://searchuxcdn.blob.core.windows.net/designerapp/images/DefaultMRTIcon.png",
               "size": "Small",
               "horizontalAlignment": "Center",
-              "altText": "Microsoft 365 Roadmap"
+              "altText": "Microsoft 365 Message Center"
             }
-          ],
-          "height": "stretch"
+          ]
         },
         {
           "type": "Column",
@@ -25,32 +24,53 @@
           "items": [
             {
               "type": "TextBlock",
-              "text": "[${title}](${moreInfoLink})",
+              "text": "${title}",
               "color": "Accent",
               "size": "Medium",
               "weight": "Bolder"
             },
             {
               "type": "TextBlock",
-              "text": "**Status:** ${status} | **Release Phase:** ${releasePhase}",
-              "spacing": "Small",
-              "$when": "${status!='' || releasePhase!=''}"
+              "text": "**ID:** ${messageId} | **Category:** ${category} | **Severity:** ${severity}",
+              "spacing": "Small"
             },
             {
               "type": "TextBlock",
-              "text": "${description}",
+              "text": "**Major Change:** ${isMajorChange}",
+              "spacing": "Small",
+              "color": "Attention",
+              "weight": "Bolder"
+            },
+            {
+              "type": "TextBlock",
+              "text": "${content}",
               "wrap": true,
-              "maxLines": 3,
+              "maxLines": 4,
               "spacing": "Medium"
             },
             {
               "type": "TextBlock",
-              "text": "**Products:** ${products} | **Platforms:** ${platforms}",
+              "text": "**Services:** ${services}",
+              "spacing": "Small"
+            },
+            {
+              "type": "TextBlock",
+              "text": "**Tags:** ${tags}",
+              "spacing": "Small"
+            },
+            {
+              "type": "TextBlock",
+              "text": "**Roadmap IDs:** ${roadmapIds}",
+              "spacing": "Small"
+            },
+            {
+              "type": "TextBlock",
+              "text": "**Last Modified:** ${lastModifiedDateTime}",
               "spacing": "Small",
-              "$when": "${products!='' || platforms!=''}"
+              "size": "Small",
+              "color": "Dark"
             }
           ],
-          "horizontalAlignment": "Center",
           "spacing": "Medium"
         }
       ]

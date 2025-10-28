@@ -1,12 +1,25 @@
-# Microsoft 365 Roadmap Connector
+# Microsoft 365 Message Center Connector
 
 ## Summary
 
-This custom Copilot Connector for Microsoft 365 Roadmap will help you bring Microsoft 365 Roadmap data into Microsoft 365 Copilot. Once ingested, you can ask Copilot about the latest roadmap items. You can use the connection 'M365Roadmap' in your Copilot agents as a knowledge source.
+This custom Copilot Connector for Microsoft 365 Message Center will help you bring Microsoft 365 Message Center data into Microsoft 365 Copilot. Once ingested, you can ask Copilot about the latest message center announcements, service updates, and planned changes. You can use the connection 'MessageCenter' in your Copilot agents as a knowledge source.
 
-The connector fetches roadmap items from `https://www.microsoft.com/releasecommunications/api/v1/m365` and processes the JSON data output. It does a full crawl once a day and incrementally crawls every 15 minutes to keep the data up to date.
+The connector fetches message center messages from Microsoft Graph API's `admin/serviceAnnouncement/messages` endpoint and processes the data output. It does a full crawl once a day and incrementally crawls every 15 minutes to keep the data up to date.
 
 This connector was built using the [Microsoft 365 Agents Toolkit for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=TeamsDevApp.ms-teams-vscode-extension). It provides an end-to-end opinionated starting point for creating a connector, ingesting content, and refreshing the ingested content.
+
+## Key Features
+
+- Syncs Microsoft 365 Message Center announcements
+- Captures message metadata including:
+  - Category (stayInformed, planForChange, preventOrFixIssue)
+  - Severity (normal, high, critical)
+  - Tags (Updated message, New feature, User impact, etc.)
+  - Affected services
+  - Major change indicators
+  - Associated roadmap IDs
+- Incremental sync based on last modified date
+- Full text search capabilities within message content
 
 ## Prerequisites
 
@@ -15,19 +28,24 @@ This connector was built using the [Microsoft 365 Agents Toolkit for Visual Stud
 - [Microsoft 365 Developer tenant](https://developer.microsoft.com/microsoft-365/dev-program) with [uploading custom apps enabled](https://learn.microsoft.com/microsoftteams/platform/m365-apps/prerequisites#prepare-a-developer-tenant-for-testing)
 - [Node.js](https://nodejs.org/), supported versions: 18, 20, 22
 - Have the ability to admin consent in Entra Admin Center. See [Grant tenant-wide admin consent to an application](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/grant-admin-consent?pivots=portal#prerequisites) for the required roles
+- **Message Center Reader** role or higher in Microsoft 365 Admin Center to access serviceAnnouncement messages
+
+## Required Permissions
+
+The connector requires the following Microsoft Graph permissions:
+- `ServiceMessage.Read.All` - To read service announcements and message center data
 
 ## Minimal path to awesome - Debug against a real Microsoft 365 tenant
 
 - Create the project by **Microsoft 365 Agents Toolkit** 
-- Fill env file in `env` folder
-  - Open the `.env.local`. Update the `JSON_API_URL` value (default is already set)
+- Configure environment files in `env` folder (the connector uses Microsoft Graph API - no additional API URL configuration needed)
 - Press <kbd>F5</kbd>, follow the sign in prompts
 - When prompted, click on the link in the console to perform the tenant-wide admin consent
 - Wait for all tasks to complete
 - In the web browser navigate to the [Copilot Connectors](https://admin.microsoft.com/#/copilot/connectors) area in the Microsoft 365 Admin Center
-- A table will display available connections. Locate the **Microsoft 365 Roadmap** connection. In the **Required actions** column, select the link to **Include Connector Results** and confirm the prompt
+- A table will display available connections. Locate the **Microsoft 365 Message Center** connection. In the **Required actions** column, select the link to **Include Connector Results** and confirm the prompt
 - Navigate to [Microsoft 365 Copilot](https://m365.cloud.microsoft/chat)
-- Using the search box on top, search for: `What are the latest Microsoft 365 roadmap items?`. You should see the following result:
+- Using the search box on top, search for: `What are the latest message center announcements?` or `Show me critical message center updates`. You should see results from your message center data.
 
 ![External content in Microsoft 365 Copilot](assets/copilot-results.png)
 
@@ -35,26 +53,36 @@ This connector was built using the [Microsoft 365 Agents Toolkit for Visual Stud
 > It can take a moment for the results to appear. If you don't see the results immediately, wait a few moments and try again.
 > If you are getting results from the web, you can turn off web for better isolation of your connector results.
 
+## Sample Queries
+
+Once the connector is set up, you can ask Copilot questions like:
+- "What are the latest message center announcements?"
+- "Show me critical message center updates"
+- "What major changes are coming to Microsoft 365?"
+- "Are there any message center updates about Copilot?"
+- "Show me message center updates with roadmap ID 478649"
+- "What service updates affect Microsoft Teams?"
+
 ## Running the Connector
 
 ### Prerequisites
-Set the environment variable:
-```bash
-JSON_API_URL=https://www.microsoft.com/releasecommunications/api/v1/m365
-```
+The connector uses Microsoft Graph API to access message center data. No additional environment variables for API URLs are needed.
+
+Required permissions:
+- `ServiceMessage.Read.All` - Read service announcements and message center data
 
 ### Deployment in Azure
 
 To deploy the connector in Azure, you need to follow these steps:
 
 - Fill env file in `env` folder for dev environment
-  - Open the `.env.dev`. The `JSON_API_URL` and `CONNECTOR_ID` values should already be configured
+  - Open the `.env.dev`. The `CONNECTOR_ID`, `CONNECTOR_NAME`, and `CONNECTOR_DESCRIPTION` values should already be configured for message center
 - Go to **Microsoft 365 Agents Toolkit** `Lifecycle` tab and select **Provision**. This will create the Azure resources needed for the connector
 - Go to **Microsoft 365 Agents Toolkit** `Lifecycle` tab and select **Deploy**. This will deploy the Azure Function application with the connector code
 
 Once the deployment is finished, you can go to the Azure portal and navigate to the Azure Function application. You will see three functions created:
 - `deployConnection`: This function is run once per day and it ensures that the connection is up to date. Run it manually if you want to accelerate crawling since it is needed to run, at least once, for the other functions to work.
-- `fullCrawl`: This function is run once per day and it ensures that all the content is crawled. Run it manually if you want to test in advance.
+- `fullCrawl`: This function is run once per day and it ensures that all the message center content is crawled. Run it manually if you want to test in advance.
 - `incrementalCrawl`: This function is run every 15 minutes and it ensures that the content is updated. You can run it manually as well.
 
 ### lastCrawl checkpoint file
@@ -77,7 +105,35 @@ rm -f tmp/lastCrawl.json
 
 When the file is absent the connector will treat the next run as a full crawl and re-ingest all content.
 
-*Note*: For Azure based deployments, it is needed to give admin consent to the permissions of the connector app for this deployment. You can find the Application (Client) ID of this application looking into `AZURE_CLIENT_ID` environment variable defined for the Azure Function application.
+*Note*: For Azure based deployments, it is needed to give admin consent to the permissions of the connector app for this deployment. You can find the Application (Client) ID of this application looking into `AZURE_CLIENT_ID` environment variable defined for the Azure Function application. The application will need the `ServiceMessage.Read.All` permission to access message center data.
+
+## Data Schema
+
+The connector captures the following message center properties:
+- **Title** - The message title
+- **Content** - HTML content converted to text
+- **Category** - stayInformed, planForChange, preventOrFixIssue
+- **Severity** - normal, high, critical
+- **Tags** - Message tags like "Updated message", "New feature", "User impact"
+- **Services** - Affected Microsoft 365 services
+- **isMajorChange** - Boolean indicating if this is a major change
+- **RoadmapIds** - Associated roadmap IDs extracted from message details
+- **MessageId** - The unique message center ID
+- **Dates** - Start, end, and last modified timestamps
+
+## Troubleshooting
+
+### Permission Issues
+If you receive 403 errors, ensure:
+1. The application has `ServiceMessage.Read.All` permission
+2. Admin consent has been granted
+3. The user account has Message Center Reader role or higher
+
+### No Data Appearing
+1. Check that the connector functions are running successfully
+2. Verify the connection is enabled in Microsoft 365 Admin Center > Copilot > Connectors
+3. Run the `deployConnection` function manually if needed
+4. Check Azure Function logs for any errors
 
 ### Troubleshooting: Storage account key access (403 KeyBasedAuthenticationNotPermitted)
 

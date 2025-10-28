@@ -45,7 +45,7 @@ export function initConfig(context: InvocationContext): Config {
       description: process.env.CONNECTOR_DESCRIPTION,
       schema: schema as ExternalConnectors.Schema,
       template: template,
-      jsonApiUrl: process.env.JSON_API_URL || 'https://www.microsoft.com/releasecommunications/api/v1/m365',
+      jsonApiUrl: 'https://graph.microsoft.com/v1.0/admin/serviceAnnouncement/messages', // Microsoft Graph endpoint
     },
   };
   validateConfig(config);
